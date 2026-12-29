@@ -84,6 +84,25 @@ With the default seed, loss starts around 0.72 and falls to about 0.020 after 20
 
 **Experiment with Adam.** In a copy of the file, replace `step loss by 0.5` with `step loss by 0.03 using adam`. Adam adapts the update using a history of gradients. With the same seed and this learning rate, the final loss is about 0.0011. Compare the printed checkpoints at epochs 50, 100 and 150.
 
+### How a bias is shared across rows
+
+In `bits @ w1 + b1`, each feature gets its own bias. To see how that works with three features, run this from the project root:
+
+```sh
+python -m veyra -e '
+let x = [[1, 2, 3], [4, 5, 6]]
+let bias = [10, 20, 30]
+let y = x + bias
+print(shape(x))
+print(shape(bias))
+print(shape(y))
+print(y)
+assert(mse(y, [[11, 22, 33], [14, 25, 36]]) == 0)
+'
+```
+
+The shapes are `[2, 3]`, `[3]` and `[2, 3]`. Broadcasting adds 10 to both entries in the first column, 20 to the second and 30 to the third. The assertion checks all six values against the result calculated by hand.
+
 ## 4. Run the trained network on a single pair
 
 Choose an unused filename for the checkpoint. The following commands use `weights.json` in the current directory.
